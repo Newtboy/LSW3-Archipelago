@@ -222,6 +222,9 @@ class LSW3Memory:
 				self.lock_level(name)
 		# }
 
+	def trueJediAchieved(self, level: str):
+		return self.read_u8(self.LEVELS[level].trueJedi) > 0x00
+
 	def unlock_red_brick(self, brick_number):
 		"""Does as described"""
 		if not 1 <= brick_number <= 18:

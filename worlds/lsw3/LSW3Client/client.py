@@ -5,6 +5,7 @@ import warnings
 
 import worlds.lsw3
 import worlds.lsw3.LSW3Client.lsw3_data_pointers
+from worlds.lsw3.LSW3Client import lsw3_data_pointers
 from worlds.lsw3.Locations import LEVEL_COMPLETION_LOCATION_IDS
 
 warnings.filterwarnings(
@@ -108,6 +109,10 @@ class LSW3Context(CommonContext):
 				"location_checked": False,
 			}
 			for brick_number in range(1, 19)
+		}
+		self.level_completion_gb_state = {
+			level: {"completed": False, "true_jedi": False}
+			for level in lsw3_data_pointers.LEVEL_STORY_COMPLETION.keys()
 		}
 
 		self.actual_golds = 0
@@ -382,6 +387,9 @@ class LSW3Context(CommonContext):
 
 			state = self.level_state[level_name]
 			is_unlocked = self.game_memory.level_completed(level_name)
+			if (self.game_memory.trueJediAchieved(level_name) and self.level_completion_gb_state[level_name]["true_jedi"] == False): # {
+				self.actual_golds += 1
+				self.level_completion_gb_state[level_name]["true_jedi"] = True
 
 			if level_name in self.game_memory.NON_LOCKABLE_LEVELS:
 				if is_unlocked and not state["location_checked"]:
@@ -404,11 +412,14 @@ class LSW3Context(CommonContext):
 
 				continue
 
-			if is_unlocked and not state["location_checked"]:
+			if is_unlocked and not state["location_checked"]: # if leveldata shows completed and not sent over archi
 				self.game_memory.lock_level(level_name)
 				is_unlocked = False
 				state["location_checked"] = True
-
+				# Basically this SHOULD keep locked levels' gold bricks count correct..?
+				if (self.level_completion_gb_state[level_name]["completed"] == False): # {
+					self.actual_golds += 1;
+					self.level_completion_gb_state[level_name]["completed"] = True
 				location_ids = [
 					worlds.lsw3.LEVEL_COMPLETION_LOCATION_IDS[location_name],
 					*(
