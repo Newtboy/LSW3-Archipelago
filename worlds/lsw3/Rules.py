@@ -468,5 +468,3 @@ def set_rules(world: worlds.lsw3.LSW3World):
 				"Entrance",
 				f"{region.name} -> {entrance.name}"
 			)
-
-	print("[DEBUG] All access rules are callable.", flush=True)

@@ -72,10 +72,9 @@ from .character_regions import (
 ########################################## Launcher Code ###################################################
 
 # pyrefly: ignore [missing-import]
-from worlds.LauncherComponents import Component, components, Type, launch
+from worlds.LauncherComponents import Component, components, Type
 
 import json
-import subprocess
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox
@@ -188,9 +187,8 @@ def run_client(*launcher_args):
 	args = parser.parse_args(launcher_args)
 
 	async def _run():
-
-
-		ctx = worlds.lsw3.LSW3Client.client.LSW3Context(args.connect, args.password)
+		from worlds.lsw3.LSW3Client.client import LSW3Context
+		ctx = LSW3Context(args.connect, args.password)
 
 		if gui_enabled:
 			ctx.run_gui()

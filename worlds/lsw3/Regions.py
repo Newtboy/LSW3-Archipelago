@@ -1,9 +1,5 @@
-import BaseClasses
-import worlds.lsw3
-from BaseClasses import MultiWorld, Region, Entrance, Location, ItemClassification
-from .Locations import LSW3Location, ALL_LOCATION_TABLE, BASE_ID, studCheckLevels
-from .Items import LSW3Item
-from .LSW3Option import LSW3Options
+from BaseClasses import Region
+from .Locations import LSW3Location, ALL_LOCATION_TABLE, studCheckLevels
 from .LSW3Client.lsw3_data_pointers import LEVELS
 from .character_regions import *
 from rule_builder.rules import *
@@ -239,8 +235,7 @@ def create_regions(world):
 
 	# Ability requirements
 	has_force = HasFromListUnique(*available_jedi, count=1)
-	has_dark_force = HasFromListUnique(*available_sith, count=1) | (
-				Has("Red Brick 2") & HasFromListUnique(*available_jedi, count=1))
+	has_dark_force = HasFromListUnique(*available_sith, count=1) | (Has("Red Brick 2") & HasFromListUnique(*available_jedi, count=1))
 	has_grappler = HasFromListUnique(*available_grapplers, count=1)
 	has_protocol = HasFromListUnique(*available_protocol, count=1)
 	has_astromech = HasFromListUnique(*av_astromech, count=1)
@@ -274,10 +269,10 @@ def create_regions(world):
 
 	# Connections
 	connect_bidirectional(multiworld, player, "Menu", "res_main")
-	connect_bidirectional(multiworld, player, "res_main", "res_central")
-	connect_bidirectional(multiworld, player, "res_central", "res_medical")
+	connect_bidirectional(multiworld, player, "res_main", "res_central") # 3 GB
+	connect_bidirectional(multiworld, player, "res_central", "res_medical", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(1, world.options.progressive_levels.value).resolve(world))
 	connect_bidirectional(multiworld, player, "res_central", "res_brig")
-	connect_bidirectional(multiworld, player, "res_central", "res_intersection")
+	connect_bidirectional(multiworld, player, "res_central", "res_intersection", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(2, world.options.progressive_levels.value).resolve(world))
 	connect_bidirectional(multiworld, player, "res_medical", "res_minikit")
 	connect_bidirectional(multiworld, player, "res_brig", "res_hangar")
 	connect_bidirectional(multiworld, player, "res_hangar", "res_gallery")
@@ -327,6 +322,9 @@ def create_regions(world):
 			region.locations.append(
 				LSW3Location(player, location_name, location_id, region)
 			)
+
+def makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(num_levels_needed, progressive_levels: bool) -> HasFromList: # {
+	return HasFromList(*["Progressive Dooku", "Progressive Ventress","Progressive Grievous"], count=num_levels_needed)
 
 def connect_bidirectional(multiworld, player, a, b, rule=None, return_rule=None):
 	if (return_rule == "\\"): # {

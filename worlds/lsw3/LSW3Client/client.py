@@ -290,7 +290,6 @@ class LSW3Context(CommonContext):
 						"Padme Amidala",
 						"Obi-Wan Kenobi",
 					]
-
 				# Count Dooku
 				case "D1":  # Battle of Geonosis
 					cList = [
@@ -431,7 +430,8 @@ class LSW3Context(CommonContext):
 
 			elif is_unlocked:
 				self.game_memory.lock_level(level_name)
-
+		if (self.game_memory.gold_bricks > self.actual_golds): # {
+			self.actual_golds = self.game_memory.gold_bricks
 
 	async def check_cheat_code(self):
 		chars = [

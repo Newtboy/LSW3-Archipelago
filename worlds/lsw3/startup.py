@@ -1,9 +1,8 @@
-
 import json
 import subprocess
 import tkinter as tk
 from pathlib import Path
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
 
 import psutil
 
