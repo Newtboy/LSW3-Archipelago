@@ -1,0 +1,85 @@
+# -------------------------------------------------------
+# Character prices
+# -------------------------------------------------------
+
+CHARACTER_PRICES = {
+    "Cad Bane": 250_000,
+    "Count Dooku": 250_000,
+    "Admiral Yularen": 15_000,
+    "Jango Fett": 70_000,
+    "R4-P17": 35_000,
+    "Neimoidian": 20_000,
+    "Battle Droid": 6_500,
+    "Super Battle Droid": 25_000,
+    "Gonk Droid": 3_000,
+    "LEP Servant Droid": 6_000,
+    "Gold Super Battle Droid": 30_000,
+    "Droideka": 40_000,
+    "Captain Typho": 10_000,
+    "Queen Neeyutnee": 30_000,
+    "Battle Droid Commander": 10_000,
+    "Hondo Ohnaka": 45_000,
+    "Pirate Ruffian": 10_000,
+    "Senator Kharrus": 20_000,
+    "Tee Watt Kaa": 15_000,
+    "Turk Falso": 45_000,
+    "Probe Droid": 6_000,
+    "Lurmen Villager": 10_000,
+    "TX-20": 50_000,
+    "Geonosian Guard": 15_000,
+    "Workout Clone Trooper": 25_000,
+    "Bib Fortuna": 30_000,
+    "Undead Geonosian": 10_000,
+    "Heavy Super Battle Droid": 25_000,
+    "R6-H5": 25_000,
+    "Clone Pilot": 15_000,
+    "MSE-6": 6_000,
+    "Sionver Boll": 25_000,
+    "Bail Organa": 25_000,
+    "Luxury Droid": 15_000,
+    "Onaconda Farr": 25_000,
+    "Senator Philo": 30_000,
+    "Senate Commando (Captain)": 25_000,
+    "Senate Commando": 25_000,
+    "Gamorrean Guard": 40_000,
+    "General Grievous": 250_000,
+    "Asajj Ventress": 250_000,
+}
+
+# -------------------------------------------------------
+# Ship prices
+# -------------------------------------------------------
+
+SHIP_PRICES = {
+    # Republic
+    "Anakin's Jedi Starfighter": 0,
+    "Obi-Wan's Jedi Starfighter": 50_000,
+    "Plo Koon's Jedi Starfighter": 0,
+    "Kit Fisto's Jedi Starfighter": 50_000,
+    "Y-Wing Starfighter": 50_000,
+    "ARC-170 Starfighter (Rapid Fire)": 50_000,
+    "Republic Gunship": 0,
+    "Republic Dropship (Rapid Fire)": 50_000,
+    "Republic Attack Shuttle": 50_000,
+    "Jedi Shuttle": 50_000,
+    "Medical Frigate (Torpedoes)": 50_000,
+    "Republic Cruiser (Missiles + Torpedoes)": 50_000,
+    "The Twilight": 50_000,
+    "V-19 Torrent Starfighter": 0,
+    "H-Type Nubian Yacht": 50_000,
+    "Stealth Ship (Missiles + Torpedoes)": 0,
+
+    # Separatist
+    "Vulture Droid": 100,
+    "Hyena Bomber": 50_000,
+    "Geonosian Starfighter": 0,
+    "Neimoidian Shuttle": 0,
+    "Pirate Saucer (Missiles)": 0,
+    "MagnaGuard Starfighter": 0,
+    "Geonosian Solar Sailor": 200_000,
+    "Soulless One (Rapid Fire)": 200_000,
+    "Xanadu Blood (Rapid Fire)": 200_000,
+    "The Halo (Rapid Fire)": 200_000,
+    "Trident Assault Craft (Missiles + Torpedoes)": 200_000,
+    "Slave I": 0,
+}

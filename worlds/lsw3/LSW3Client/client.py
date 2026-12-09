@@ -69,6 +69,14 @@ from ..character_regions import (
 	level_unlock_characters
 )
 
+wallet_caps = [
+	10_000,
+	100_000,
+	1_000_000,
+	10_000_000,
+	100_000_000,
+	999999999999999999999999999999999999999999999999999999999999999999999999999999
+]
 
 class LSW3Context(CommonContext):
 	game = "LEGO Star Wars III: The Clone Wars"
@@ -123,16 +131,6 @@ class LSW3Context(CommonContext):
 		self.character_state = {}
 
 		self.ship_state = {}
-
-		self.wallet_caps = [
-			10_000,
-			100_000,
-			1_000_000,
-			10_000_000,
-			100_000_000,
-			999999999999999999999999999999999999999999999999999999999999999999999999999999,
-		]
-
 		self.goal_sent = False
 
 	async def check_stud_locations(self):
@@ -788,7 +786,7 @@ class LSW3Context(CommonContext):
 		if item.item == ITEM_PROGRESSIVE_WALLET:
 			self.wallet_level += 1
 
-			self.wallet_cap = self.wallet_caps[
+			self.wallet_cap = wallet_caps[
 				min(self.wallet_level, len(self.wallet_caps) - 1)
 			]
 			return

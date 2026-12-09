@@ -1,12 +1,12 @@
 from BaseClasses import ItemClassification
-from rule_builder.rules import Has, HasAllCounts, True_, Rule, CanReachLocation
+from rule_builder.rules import HasAllCounts, True_, Rule
 import worlds.lsw3
 from rule_builder.rules import Has, HasFromListUnique
-from . import LSW3Location, Regions
 from .Locations import LEVEL_COMPLETION_LOCATION_IDS
 from .ship_regions import republic_ships
 from .character_regions import *
-
+from .prices import CHARACTER_PRICES, SHIP_PRICES
+from LSW3Client.client import wallet_caps
 
 def set_rules(world: worlds.lsw3.LSW3World):
 	player = world.player
@@ -165,32 +165,56 @@ def set_rules(world: worlds.lsw3.LSW3World):
 
 		for attribute in attributes:
 			available &= attribute
-
 		return HasFromListUnique(*available, count=1)
+
+	def wallet_rule(count: int):
+		return (
+			HasAllCounts({"Progressive Wallet": count})
+			if world.options.progressive_wallets.value
+			else True_()
+		)
+
+	def wallet_rule_by_price(price: int):
+		if not world.options.progressive_wallets.value or price <= 0:
+			return True_()
+
+		required_wallets = next(
+			(
+				index + 1
+				for index, capacity in enumerate(wallet_caps)
+				if capacity >= price
+			),
+			len(wallet_caps)
+		)
+
+		return HasAllCounts({
+			"Progressive Wallet": required_wallets
+		})
+
 	# }
 	if (using_wallets): # {
 		for i, (locName, locID) in enumerate(worlds.lsw3.STUD_LOCATION_IDS.items()): # {
 			world.get_location(locName).access_rule = HasAllCounts({"Progressive Wallet" : i}).resolve(world)
 
 	# Red bricks
-	set_brick_rule(1, has_silver_br & (HasAllCounts({"Progressive Wallet": 1}) if using_wallets else True_()))
+	set_brick_rule(1, has_silver_br & (wallet_rule(1)))
 	set_brick_rule(2, has_dark_force & (has_republic_ship if using_ships else True_()))
-	set_brick_rule(3, (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(4, (has_republic_ship if using_ships else True_()) & has_grappler & has_clone & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(5, has_high_jump & has_silver_br & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(6, has_high_jump & has_silver_br & (HasAllCounts({"Progressive Wallet": 4}) if using_wallets else True_()))
-	set_brick_rule(7, has_grappler & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(8, has_force & (HasAllCounts({"Progressive Wallet": 3}) if using_wallets else True_()))
-	set_brick_rule(9, has_force & has_grappler & (HasAllCounts({"Progressive Wallet": 3}) if using_wallets else True_()))
-	set_brick_rule(10, has_silver_br & (HasAllCounts({"Progressive Wallet": 4}) if using_wallets else True_()) & (has_republic_ship if using_ships else True_()))
-	set_brick_rule(11, has_dark_force & ((has_character_with(available_sith) & has_character_with(av_silver_br)) | (has_character_with(av_silver_br) & Has("Red Brick 2"))) & (HasAllCounts({"Progressive Wallet": 4}) if using_wallets else True_()))
-	set_brick_rule(12, has_grappler & has_gold_br & has_force & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(13, has_bounty_hunter & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()) & (has_republic_ship if using_ships else True_()))
+	set_brick_rule(3, wallet_rule(2))
+	set_brick_rule(4, (has_republic_ship if using_ships else True_()) & has_grappler & has_clone & (wallet_rule(2)))
+	set_brick_rule(5, has_high_jump & has_silver_br & wallet_rule(2))
+	set_brick_rule(6, has_high_jump & has_silver_br & wallet_rule(4))
+	set_brick_rule(7, has_grappler & wallet_rule(2))
+	set_brick_rule(8, has_force & wallet_rule(3))
+	set_brick_rule(9, has_force & has_grappler & wallet_rule(3))
+	set_brick_rule(10, has_silver_br & wallet_rule(4) & (has_republic_ship if using_ships else True_()))
+	set_brick_rule(11, has_dark_force & ((has_character_with(available_sith) & has_character_with(av_silver_br)) | (has_character_with(av_silver_br) & Has("Red Brick 2"))) & wallet_rule(4))
+	set_brick_rule(12, has_grappler & has_gold_br & has_force & wallet_rule(2))
+	set_brick_rule(13, has_bounty_hunter & wallet_rule(2) & (has_republic_ship if using_ships else True_()))
 	set_brick_rule(14, ((has_character_with(available_sith) | Has("Red Brick 2"))& has_character_with(av_electric)& has_character_with(av_tx20)& has_bounty_hunter))
-	set_brick_rule(15, has_sniper & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(16, (has_republic_ship if using_ships else True_()) & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
-	set_brick_rule(17, HasAllCounts({"Progressive Wallet": 1}) if using_wallets else True_())
-	set_brick_rule(18, has_short & (HasAllCounts({"Progressive Wallet": 2}) if using_wallets else True_()))
+	set_brick_rule(15, has_sniper & wallet_rule(2))
+	set_brick_rule(16, (has_republic_ship if using_ships else True_()) & wallet_rule(2))
+	set_brick_rule(17, wallet_rule(1))
+	set_brick_rule(18, has_short & wallet_rule(2))
 
 	# Progressive level requirements
 	if world.options.progressive_levels.value:
@@ -217,6 +241,7 @@ def set_rules(world: worlds.lsw3.LSW3World):
 					f"Character Unlock: {character}", player
 				)
 				location.access_rule = rule.resolve(world)
+
 		for location_name in LEVEL_COMPLETION_LOCATION_IDS:
 			level_name = location_name.removeprefix("Level Completed: ")
 
@@ -303,8 +328,8 @@ def set_rules(world: worlds.lsw3.LSW3World):
 		).resolve(world)
 
 		world.multiworld.get_location("Ship Unlock: Medical Frigate (Torpedoes)", player).access_rule = (
-			HasAllCounts({"Progressive Grievous": 2}) if world.options.progressive_levels.value else True_()
-		).resolve(world)
+			(HasAllCounts({"Progressive Grievous": 2}) if world.options.progressive_levels.value else True_()
+				& HasAllCounts({"Progressive Wallet": 1}) if world.options.progressive_wallets.value else True_()).resolve(world))
 
 		world.multiworld.get_location("Ship Unlock: Republic Attack Shuttle", player).access_rule = (
 			HasAllCounts({"Progressive Grievous": 3}) if world.options.progressive_levels.value else True_()
@@ -423,6 +448,34 @@ def set_rules(world: worlds.lsw3.LSW3World):
 		# Ground assaults; no lock implemented yet.
 		world.multiworld.get_location("Character Unlock: Nute Gunray", player).access_rule = True_().resolve(world)
 		world.multiworld.get_location("Character Unlock: Whorm Loathsom", player).access_rule = True_().resolve(world)
+
+	# Progressive wallet access requirements
+	def add_wallet_requirement(location_name: str, price: int):
+		location = world.multiworld.get_location(
+			location_name,
+			player
+		)
+
+		existing_rule = location.access_rule
+		required_rule = wallet_rule_by_price(price).resolve(world)
+
+		location.access_rule = lambda state, old=existing_rule, wallet=required_rule: (
+				old(state) and wallet(state)
+		)
+
+	# Character purchases
+	for character in hub_characters:
+		add_wallet_requirement(
+			f"Character Unlock: {character}",
+			CHARACTER_PRICES[character]
+		)
+
+	# Ship purchases
+	for ship, price in SHIP_PRICES.items():
+		add_wallet_requirement(
+			f"Ship Unlock: {ship}",
+			price
+		)
 
 	# DEBUG: Inspect and trace every access rule
 	def trace_access_rule(obj, kind, description):
