@@ -86,6 +86,8 @@ class LSW3Context(CommonContext):
 	def __init__(self, server_address, password):
 		super().__init__(server_address, password)
 
+		self.seed = ""
+		self.slot = None
 		self.game_memory: LSW3Memory = None
 
 		self.wallet_level = 1
@@ -118,7 +120,9 @@ class LSW3Context(CommonContext):
 			}
 			for brick_number in range(1, 19)
 		}
-		self.level_completion_gb_state = {
+
+		# Guaranteed to be written LONG before server connect, might as well leave it? I think?
+		self.level_gb_states = {
 			level: {"completed": False, "true_jedi": False}
 			for level in lsw3_data_pointers.LEVEL_STORY_COMPLETION.keys()
 		}
@@ -385,9 +389,9 @@ class LSW3Context(CommonContext):
 
 			state = self.level_state[level_name]
 			is_unlocked = self.game_memory.level_completed(level_name)
-			if (self.game_memory.trueJediAchieved(level_name) and self.level_completion_gb_state[level_name]["true_jedi"] == False): # {
+			if (self.game_memory.trueJediAchieved(level_name) and self.level_gb_states[level_name]["true_jedi"] == False): # {
 				self.actual_golds += 1
-				self.level_completion_gb_state[level_name]["true_jedi"] = True
+				self.level_gb_states[level_name]["true_jedi"] = True
 
 			if level_name in self.game_memory.NON_LOCKABLE_LEVELS:
 				if is_unlocked and not state["location_checked"]:
@@ -415,9 +419,14 @@ class LSW3Context(CommonContext):
 				is_unlocked = False
 				state["location_checked"] = True
 				# Basically this SHOULD keep locked levels' gold bricks count correct..?
-				if (self.level_completion_gb_state[level_name]["completed"] == False): # {
+				if (self.level_gb_states[level_name]["completed"] == False): # {
 					self.actual_golds += 1;
-					self.level_completion_gb_state[level_name]["completed"] = True
+					self.level_gb_states[level_name]["completed"] = True
+					import json
+
+					with open(f"data-{self.slot}-{self.seed}.json", "w") as file:
+						json.dump(self.level_gb_states, file)
+
 				location_ids = [
 					worlds.lsw3.LEVEL_COMPLETION_LOCATION_IDS[location_name],
 					*(
@@ -713,6 +722,8 @@ class LSW3Context(CommonContext):
 				args["slot_data"]["randomized_red_bricks"]
 			)
 
+			self.slot = args["slot"]
+
 			self.haveWallets = args["slot_data"]["haveWallets"]
 			self.progressiveLevels = args["slot_data"]["progressiveLevels"]
 
@@ -723,8 +734,13 @@ class LSW3Context(CommonContext):
 			# Restore ALL previously checked locations.
 			self.sync_checked_locations(args.get("checked_locations", []))
 
+		elif (cmd == "RoomInfo"): # {
+			self.seed = args["seed_name"]
 
 		elif cmd == "ReceivedItems":
+			import json
+			with open(f"data-{self.slot}-{self.seed}.json", "r") as file:
+				self.level_gb_states = json.load(file)
 			for item in args["items"]:
 				asyncio.create_task(
 					self.handle_received_item(item)

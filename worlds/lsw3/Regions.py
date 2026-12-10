@@ -304,12 +304,12 @@ def create_regions(world):
 	connect_regions(multiworld, player, "space", "hand_main")
 
 	# Invisible Hand
-	connect_bidirectional(multiworld, player, "hand_main", "hand_main_left", rule=(has_force | has_electric).resolve(world), return_rule="\\")
-	connect_bidirectional(multiworld, player, "hand_main", "hand_main_right", rule=(has_force | has_astromech).resolve(world), return_rule="\\")
+	connect_bidirectional(multiworld, player, "hand_main", "hand_main_left", rule=(has_force | has_electric).resolve(world))
+	connect_bidirectional(multiworld, player, "hand_main", "hand_main_right", rule=(has_force | has_astromech).resolve(world))
 	connect_bidirectional(multiworld, player, "hand_main", "hand_ground_vehicle_bay")
 	connect_bidirectional(multiworld, player, "hand_main_right", "hand_observation_deck")
 	connect_bidirectional(multiworld, player, "hand_main_left", "hand_bridge")
-	connect_bidirectional(multiworld, player, "hand_main_left", "hand_bounty_hunter",rule=((has_bounty_hunter).resolve(world)))
+	connect_bidirectional(multiworld, player, "hand_main_left", "hand_bounty_hunter",rule=((has_bounty_hunter).resolve(world)), return_rule=True_())
 	connect_bidirectional(multiworld, player, "hand_bounty_hunter", "hand_gallery")
 
 	# Assign locations to areas
@@ -326,7 +326,7 @@ def create_regions(world):
 def makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(num_levels_needed, progressive_levels: bool) -> HasFromList: # {
 	return HasFromList(*["Progressive Dooku", "Progressive Ventress","Progressive Grievous"], count=num_levels_needed)
 
-def connect_bidirectional(multiworld, player, a, b, rule=None, return_rule=None):
+def connect_bidirectional(multiworld, player, a, b, rule=None, return_rule: Any="\\"):
 	if (return_rule == "\\"): # {
 		return_rule = rule
 	connect_regions(multiworld, player, a, b, rule)
