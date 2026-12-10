@@ -270,13 +270,13 @@ def create_regions(world):
 	# Connections
 	connect_bidirectional(multiworld, player, "Menu", "res_main")
 	connect_bidirectional(multiworld, player, "res_main", "res_central") # 3 GB
-	connect_bidirectional(multiworld, player, "res_central", "res_medical", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(1, world.options.progressive_levels.value).resolve(world))
+	connect_bidirectional(multiworld, player, "res_central", "res_medical", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(1).resolve(world))
 	connect_bidirectional(multiworld, player, "res_central", "res_brig")
-	connect_bidirectional(multiworld, player, "res_central", "res_intersection", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(2, world.options.progressive_levels.value).resolve(world))
+	connect_bidirectional(multiworld, player, "res_central", "res_intersection", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(2).resolve(world))
 	connect_bidirectional(multiworld, player, "res_medical", "res_minikit")
-	connect_bidirectional(multiworld, player, "res_brig", "res_hangar")
+	connect_bidirectional(multiworld, player, "res_brig", "res_hangar", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(1).resolve(world))
 	connect_bidirectional(multiworld, player, "res_hangar", "res_gallery")
-	connect_bidirectional(multiworld, player, "res_intersection", "res_ground_vehicle_bay")
+	connect_bidirectional(multiworld, player, "res_intersection", "res_ground_vehicle_bay", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(4).resolve(world))
 	connect_bidirectional(multiworld, player, "res_intersection", "res_landing_bay")
 
 	# Space travel
@@ -306,9 +306,9 @@ def create_regions(world):
 	# Invisible Hand
 	connect_bidirectional(multiworld, player, "hand_main", "hand_main_left", rule=(has_force | has_electric).resolve(world), return_rule="\\")
 	connect_bidirectional(multiworld, player, "hand_main", "hand_main_right", rule=(has_force | has_astromech).resolve(world), return_rule="\\")
-	connect_bidirectional(multiworld, player, "hand_main", "hand_ground_vehicle_bay")
-	connect_bidirectional(multiworld, player, "hand_main_right", "hand_observation_deck")
-	connect_bidirectional(multiworld, player, "hand_main_left", "hand_bridge")
+	connect_bidirectional(multiworld, player, "hand_main", "hand_ground_vehicle_bay",rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(9).resolve(world))
+	connect_bidirectional(multiworld, player, "hand_main_right", "hand_observation_deck", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(11).resolve(world))
+	connect_bidirectional(multiworld, player, "hand_main_left", "hand_bridge", rule=makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(6).resolve(world))
 	connect_bidirectional(multiworld, player, "hand_main_left", "hand_bounty_hunter",rule=((has_bounty_hunter).resolve(world)))
 	connect_bidirectional(multiworld, player, "hand_bounty_hunter", "hand_gallery")
 
@@ -323,7 +323,7 @@ def create_regions(world):
 				LSW3Location(player, location_name, location_id, region)
 			)
 
-def makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(num_levels_needed, progressive_levels: bool) -> HasFromList: # {
+def makeLevelRequirementEnLieuOfGoldBrickImplementationAssuming2GoldBricksPerLevel(num_levels_needed) -> HasFromList: # {
 	return HasFromList(*["Progressive Dooku", "Progressive Ventress","Progressive Grievous"], count=num_levels_needed)
 
 def connect_bidirectional(multiworld, player, a, b, rule=None, return_rule=None):
