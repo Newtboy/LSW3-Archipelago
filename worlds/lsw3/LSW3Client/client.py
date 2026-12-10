@@ -1,5 +1,6 @@
 # pyrefly: ignore-errors[bad-assignment]
 # pyrefly: ignore-errors [missing-attribute]
+import os
 import sys
 import warnings
 
@@ -423,8 +424,8 @@ class LSW3Context(CommonContext):
 					self.actual_golds += 1;
 					self.level_gb_states[level_name]["completed"] = True
 					import json
-
-					with open(f"data-{self.slot}-{self.seed}.json", "w") as file:
+					from Utils import home_path
+					with open(f"{home_path()}{os.sep}data-{self.slot}-{self.seed}.json", "w") as file:
 						json.dump(self.level_gb_states, file)
 
 				location_ids = [
@@ -739,7 +740,8 @@ class LSW3Context(CommonContext):
 
 		elif cmd == "ReceivedItems":
 			import json
-			with open(f"data-{self.slot}-{self.seed}.json", "r") as file:
+			from Utils import home_path
+			with open(f"{home_path()}{os.sep}data-{self.slot}-{self.seed}.json", "r") as file:
 				self.level_gb_states = json.load(file)
 			for item in args["items"]:
 				asyncio.create_task(
